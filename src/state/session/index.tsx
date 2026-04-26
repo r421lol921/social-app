@@ -30,6 +30,7 @@ import {addSessionDebugLog} from './logging'
 export type {SessionAccount} from '#/state/session/types'
 
 import {clearPersistedQueryStorage} from '#/lib/persisted-query-storage'
+import {supabaseSignIn, supabaseSignOut} from '#/lib/supabase-session'
 import {
   type SessionApiContext,
   type SessionStateContext,
@@ -145,6 +146,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         newAgent: agent,
         newAccount: account,
       })
+      void supabaseSignIn(account.did)
       ax.metric('account:create:success', metrics, {
         session: utils.accountToSessionMetadata(account),
       })
@@ -170,6 +172,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         newAgent: agent,
         newAccount: account,
       })
+      void supabaseSignIn(account.did)
       ax.metric(
         'account:loggedIn',
         {logContext, withPassword: true},
@@ -202,6 +205,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         },
       )
       addSessionDebugLog({type: 'method:end', method: 'logout'})
+      void supabaseSignOut()
       if (prevState.currentAgentState.did) {
         clearAgeAssuranceDataForDid({did: prevState.currentAgentState.did})
         void clearPersistedQueryStorage(prevState.currentAgentState.did)
@@ -234,6 +238,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         },
       )
       addSessionDebugLog({type: 'method:end', method: 'logout'})
+      void supabaseSignOut()
       clearAgeAssuranceData()
       for (const account of prevState.accounts) {
         void clearPersistedQueryStorage(account.did)
@@ -265,6 +270,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         newAgent: agent,
         newAccount: account,
       })
+      void supabaseSignIn(account.did)
       addSessionDebugLog({type: 'method:end', method: 'resumeSession', account})
       if (isSwitchingAccounts) {
         // reset onboarding flow on switch account
